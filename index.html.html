@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HYROX Log — Chiara Accordini</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e0f11;
+  --bg2: #161719;
+  --bg3: #1e2022;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f0;
+  --text2: #9a9a9a;
+  --text3: #5a5a5a;
+  --green: #2ecc8a;
+  --green2: #1a8f5e;
+  --green-bg: rgba(46,204,138,0.12);
+  --green-border: rgba(46,204,138,0.25);
+  --purple: #7c6af5;
+  --purple-bg: rgba(124,106,245,0.12);
+  --pink: #e05a8a;
+  --pink-bg: rgba(224,90,138,0.12);
+  --amber: #f0a840;
+  --amber-bg: rgba(240,168,64,0.12);
+  --red: #e05050;
+  --red-bg: rgba(224,80,80,0.1);
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 0;
+}
+
+/* ---- PHONE SHELL ---- */
+.app {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- STATUS BAR ---- */
+.status {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+.status-time { font-size: 15px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--text); }
+.status-r { display: flex; align-items: center; gap: 6px; }
+.status-r svg { opacity: 0.7; }
+
+/* ---- TOP HEADER ---- */
+.top-header {
+  padding: 10px 20px 14px;
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+}
+.top-header h1 { font-size: 18px; font-weight: 500; color: var(--text); }
+.top-header p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ---- SCREENS ---- */
+.screen { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.screen.active { display: flex; }
+.scroll { flex: 1; overflow-y: auto; padding: 16px 20px 90px; scroll-behavior: smooth; }
+.scroll::-webkit-scrollbar { width: 0; }
+
+/* ---- TAB BAR ---- */
+.tabbar {
+  height: 68px;
+  background: var(--bg2);
+  border-top: 0.5px solid var(--border);
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tb {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; cursor: pointer; border: none; background: none; color: var(--text3);
+  transition: color .2s;
+}
+.tb.active { color: var(--green); }
+.tb svg { width: 22px; height: 22px; }
+.tb span { font-size: 10px; font-weight: 500; letter-spacing: .3px; }
+
+/* ---- FORM ELEMENTS ---- */
+label { font-size: 11px; font-weight: 500; color: var(--text2); letter-spacing: .4px; text-transform: uppercase; display: block; margin-bottom: 6px; }
+input, select, textarea {
+  width: 100%; background: var(--bg3); border: 0.5px solid var(--border2);
+  border-radius: var(--radius); color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; padding: 10px 12px; outline: none; transition: border .2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--green); }
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%239a9a9a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+textarea { height: 72px; resize: none; }
+select option { background: #222; }
+
+.f-row { margin-bottom: 14px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+
+/* ---- SECTION HEADERS ---- */
+.sec {
+  font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text3); margin: 20px 0 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sec::after { content: ''; flex: 1; height: 0.5px; background: var(--border); }
+
+/* ---- TYPE PILLS ---- */
+.type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.tp {
+  padding: 10px 8px; border-radius: var(--radius); border: 0.5px solid var(--border2);
+  background: var(--bg3); font-size: 13px; color: var(--text2); cursor: pointer;
+  text-align: center; transition: all .15s; font-family: 'DM Sans', sans-serif;
+}
+.tp:active { transform: scale(.97); }
+.tp.s-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); font-weight: 500; }
+.tp.s-purple { background: var(--purple-bg); border-color: rgba(124,106,245,.3); color: var(--purple); font-weight: 500; }
+.tp.s-amber { background: var(--amber-bg); border-color: rgba(240,168,64,.3); color: var(--amber); font-weight: 500; }
+.tp.s-pink { background: var(--pink-bg); border-color: rgba(224,90,138,.3); color: var(--pink); font-weight: 500; }
+
+/* ---- PARAM BLOCK ---- */
+.param-block {
+  background: var(--bg2); border: 0.5px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 14px; margin-bottom: 14px;
+}
+.param-title {
+  font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--text2); margin-bottom: 12px;
+}
+
+/* ---- EX ROWS ---- */
+.ex-row {
+  display: grid; grid-template-columns: 56px 1fr 52px 60px 26px;
+  gap: 5px; align-items: end; margin-bottom: 8px;
+}
+.ex-row input, .ex-row select { font-size: 12px; padding: 8px 8px; }
+.ex-row label { font-size: 10px; }
+.btn-add {
+  width: 100%; padding: 9px; border: 0.5px dashed var(--border2);
+  border-radius: var(--radius); background: none; font-size: 13px;
+  color: var(--text3); cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: color .2s, border-color .2s; margin-top: 4px;
+}
+.btn-add:hover { color: var(--green); border-color: var(--green-border); }
+.btn-del {
+  background: none; border: none; cursor: pointer; color: var(--text3);
+  font-size: 18px; line-height: 1; padding: 4px 0; transition: color .15s;
+}
+.btn-del:hover { color: var(--red); }
+
+/* ---- CHIPS ---- */
+.chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 4px; }
+.chip {
+  padding: 7px 13px; border-radius: 20px; border: 0.5px solid var(--border2);
+  background: var(--bg3); font-size: 12px; color: var(--text2);
+  cursor: pointer; transition: all .15s; font-family: 'DM Sans', sans-serif;
+  user-select: none;
+}
+.chip:active { transform: scale(.96); }
+.chip.s-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+.chip.s-purple { background: var(--purple-bg); border-color: rgba(124,106,245,.3); color: var(--purple); }
+.chip.s-pink { background: var(--pink-bg); border-color: rgba(224,90,138,.3); color: var(--pink); }
+
+/* ---- SAVE BUTTON ---- */
+.btn-save {
+  width: 100%; padding: 15px; background: var(--green); color: #000;
+  border: none; border-radius: var(--radius-lg); font-size: 15px; font-weight: 600;
+  cursor: pointer; font-family: 'DM Sans', sans-serif; margin-top: 10px;
+  transition: background .2s, transform .1s; letter-spacing: .2px;
+}
+.btn-save:hover { background: #27b878; }
+.btn-save:active { transform: scale(.98); }
+
+/* ---- HISTORY ENTRIES ---- */
+.h-entry {
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 14px; margin-bottom: 10px;
+  transition: border-color .2s;
+}
+.h-entry:hover { border-color: var(--border2); }
+.h-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.h-left {}
+.h-badge {
+  font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 600;
+  letter-spacing: .3px; display: inline-block; margin-bottom: 5px;
+}
+.h-badge-green { background: var(--green-bg); color: var(--green); border: 0.5px solid var(--green-border); }
+.h-badge-purple { background: var(--purple-bg); color: var(--purple); border: 0.5px solid rgba(124,106,245,.3); }
+.h-badge-amber { background: var(--amber-bg); color: var(--amber); border: 0.5px solid rgba(240,168,64,.3); }
+.h-badge-pink { background: var(--pink-bg); color: var(--pink); border: 0.5px solid rgba(224,90,138,.3); }
+.h-date { font-size: 12px; color: var(--text3); }
+.h-right { text-align: right; }
+.h-time { font-size: 20px; font-weight: 500; color: var(--text); font-family: 'DM Mono', monospace; }
+.h-rpe { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.h-del { font-size: 11px; color: var(--text3); background: none; border: none; cursor: pointer; margin-top: 4px; display: block; font-family: 'DM Sans', sans-serif; }
+.h-del:hover { color: var(--red); }
+.h-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.hp { font-size: 11px; padding: 3px 9px; border-radius: 20px; border: 0.5px solid var(--border); color: var(--text2); background: var(--bg3); }
+.hp-ex { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--purple-bg); color: var(--purple); border: 0.5px solid rgba(124,106,245,.2); }
+.hp-run { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--green-bg); color: var(--green); border: 0.5px solid var(--green-border); }
+.hp-umore { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--purple-bg); color: var(--purple); border: 0.5px solid rgba(124,106,245,.2); }
+.hp-ciclo { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--pink-bg); color: var(--pink); border: 0.5px solid rgba(224,90,138,.2); }
+.h-notes { font-size: 12px; color: var(--text3); margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--border); font-style: italic; line-height: 1.5; }
+.empty { text-align: center; padding: 4rem 1rem; color: var(--text3); font-size: 14px; line-height: 1.8; }
+.empty strong { display: block; font-size: 28px; margin-bottom: 8px; color: var(--text2); }
+
+/* ---- STATS ---- */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-card { background: var(--bg2); border-radius: var(--radius-lg); padding: 16px; border: 0.5px solid var(--border); }
+.stat-val { font-size: 28px; font-weight: 500; color: var(--text); font-family: 'DM Mono', monospace; }
+.stat-lbl { font-size: 11px; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+.ai-card { background: var(--bg2); border-radius: var(--radius-lg); padding: 16px; border: 0.5px solid var(--border); margin-top: 14px; }
+.ai-card h3 { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .5px; font-size: 11px; }
+.ai-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.ai-btn {
+  margin-top: 12px; width: 100%; padding: 11px;
+  background: transparent; border: 0.5px solid var(--border2);
+  border-radius: var(--radius); font-size: 13px; cursor: pointer;
+  color: var(--text2); font-family: 'DM Sans', sans-serif; transition: all .2s;
+}
+.ai-btn:hover { border-color: var(--green-border); color: var(--green); }
+
+/* ---- TOP LIST (best sims) ---- */
+.top-list {}
+.top-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 0.5px solid var(--border);
+}
+.top-row:last-child { border-bottom: none; }
+.top-rank { font-size: 13px; font-weight: 600; color: var(--text3); width: 24px; }
+.top-rank.first { color: var(--green); }
+.top-date { font-size: 13px; color: var(--text2); }
+.top-time { font-size: 16px; font-weight: 500; font-family: 'DM Mono', monospace; color: var(--text); }
+
+/* ---- TOAST ---- */
+.toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--green); color: #000; border-radius: 20px;
+  padding: 10px 20px; font-size: 14px; font-weight: 600;
+  opacity: 0; transition: all .3s; pointer-events: none; white-space: nowrap;
+  z-index: 999; max-width: 90%;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---- FILTER CHIPS ---- */
+.filter-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px; scrollbar-width: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.fc { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--border2); background: var(--bg3); font-size: 12px; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s; }
+.fc.active { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+
+/* ---- STAZIONI GRID ---- */
+.st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+
+/* ---- DESKTOP adjustments ---- */
+@media (min-width: 480px) {
+  body { background: #080909; align-items: flex-start; padding: 24px 0; }
+  .app { min-height: calc(100vh - 48px); border-radius: 40px; border: 0.5px solid var(--border2); overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,.6); }
+  .toast { position: absolute; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- STATUS BAR -->
+  <div class="status">
+    <span class="status-time" id="clock">9:41</span>
+    <div class="status-r">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0.5" y="4" width="3" height="8" rx="1" fill="white"/><rect x="5" y="2.5" width="3" height="9.5" rx="1" fill="white"/><rect x="9.5" y="0.5" width="3" height="11.5" rx="1" fill="white"/><rect x="14" y="3" width="3" height="9" rx="1" fill="white" opacity=".3"/></svg>
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="none"><rect x="0.5" y="0.5" width="14" height="11" rx="2.5" stroke="white" stroke-opacity=".5"/><rect x="14.5" y="4" width="2" height="4" rx="1" fill="white" opacity=".4"/><rect x="1.5" y="1.5" width="10" height="9" rx="2" fill="white"/></svg>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <div class="top-header">
+    <h1>HYROX Log</h1>
+    <p>Chiara Accordini — Training &amp; Performance</p>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">Allenamento salvato!</div>
+
+  <!-- ============================= SCREEN: LOG ============================= -->
+  <div class="screen active" id="sc-log">
+    <div class="scroll">
+
+      <div class="f-row">
+        <label>Data</label>
+        <input type="date" id="a-date">
+      </div>
+
+      <div class="f-row">
+        <label>Tipo allenamento</label>
+        <div class="type-grid" id="type-grid"></div>
+      </div>
+
+      <div id="a-param-block"></div>
+
+      <div id="a-ex-block" style="display:none">
+        <div class="sec">Esercizi WOD</div>
+        <div id="a-ex-list"></div>
+        <button class="btn-add" onclick="addEx()">+ aggiungi esercizio</button>
+      </div>
+
+      <div id="a-generic-result">
+        <div class="sec">Risultato</div>
+        <div class="g2">
+          <div><label>Tempo / risultato</label><input type="text" id="a-total" placeholder="63:45 o 8r+12reps"></div>
+          <div id="a-pace-wrap" style="display:none"><label>Ritmo (min/km)</label><input type="text" id="a-pace" placeholder="5:30"></div>
+        </div>
+      </div>
+
+      <div id="a-stations" style="display:none">
+        <div class="sec">Tempi stazioni HYROX</div>
+        <div class="st-grid" id="a-st-grid"></div>
+      </div>
+
+      <div class="sec">Metriche</div>
+      <div class="g3">
+        <div><label>RPE (1-10)</label><input type="number" id="a-rpe" min="1" max="10" placeholder="8"></div>
+        <div><label>FC media</label><input type="number" id="a-hr" placeholder="165"></div>
+        <div><label>Caviglia</label>
+          <select id="a-ankle">
+            <option value="">—</option>
+            <option value="Ok">Ok</option>
+            <option value="Lieve fastidio">Lieve</option>
+            <option value="Dolore moderato">Moderato</option>
+            <option value="Dolore forte">Forte</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sec">Come stai oggi</div>
+
+      <div class="f-row">
+        <label>Energia fisica</label>
+        <div class="chip-group" id="ch-energia">
+          <span class="chip" onclick="selChip(this,'ch-energia','s-green')">Esplosiva</span>
+          <span class="chip" onclick="selChip(this,'ch-energia','s-green')">Forte</span>
+          <span class="chip" onclick="selChip(this,'ch-energia','s-green')">Nella norma</span>
+          <span class="chip" onclick="selChip(this,'ch-energia','s-green')">Stanca</span>
+          <span class="chip" onclick="selChip(this,'ch-energia','s-green')">Esausta</span>
+          <span class="chip" onclick="selChip(this,'ch-energia','s-green')">Pesante</span>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <label>Umore</label>
+        <div class="chip-group" id="ch-umore">
+          <span class="chip" onclick="selChip(this,'ch-umore','s-purple')">Motivatissima</span>
+          <span class="chip" onclick="selChip(this,'ch-umore','s-purple')">Positiva</span>
+          <span class="chip" onclick="selChip(this,'ch-umore','s-purple')">Neutro</span>
+          <span class="chip" onclick="selChip(this,'ch-umore','s-purple')">Ansiosa</span>
+          <span class="chip" onclick="selChip(this,'ch-umore','s-purple')">Stressata</span>
+          <span class="chip" onclick="selChip(this,'ch-umore','s-purple')">Giù di morale</span>
+          <span class="chip" onclick="selChip(this,'ch-umore','s-purple')">Irritabile</span>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <label>Sonno</label>
+        <div class="chip-group" id="ch-sonno">
+          <span class="chip" onclick="selChip(this,'ch-sonno','s-green')">Ottimo</span>
+          <span class="chip" onclick="selChip(this,'ch-sonno','s-green')">Buono</span>
+          <span class="chip" onclick="selChip(this,'ch-sonno','s-green')">Nella norma</span>
+          <span class="chip" onclick="selChip(this,'ch-sonno','s-green')">Scarso</span>
+          <span class="chip" onclick="selChip(this,'ch-sonno','s-green')">Pessimo</span>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <label>Dolori / fastidi</label>
+        <div class="chip-group" id="ch-dolori">
+          <span class="chip" onclick="togChip(this,'ch-dolori')">Nessuno</span>
+          <span class="chip" onclick="togChip(this,'ch-dolori')">Caviglia sx</span>
+          <span class="chip" onclick="togChip(this,'ch-dolori')">Gambe pesanti</span>
+          <span class="chip" onclick="togChip(this,'ch-dolori')">Schiena</span>
+          <span class="chip" onclick="togChip(this,'ch-dolori')">Spalle</span>
+          <span class="chip" onclick="togChip(this,'ch-dolori')">Ginocchia</span>
+          <span class="chip" onclick="togChip(this,'ch-dolori')">Fianchi</span>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <label>Ciclo</label>
+        <div class="chip-group" id="ch-ciclo">
+          <span class="chip" onclick="selChip(this,'ch-ciclo','s-pink')">Giorno ciclo</span>
+          <span class="chip" onclick="selChip(this,'ch-ciclo','s-pink')">Pre-ciclo</span>
+          <span class="chip" onclick="selChip(this,'ch-ciclo','s-pink')">Post-ciclo</span>
+          <span class="chip" onclick="selChip(this,'ch-ciclo','s-pink')">Follicolare</span>
+          <span class="chip" onclick="selChip(this,'ch-ciclo','s-pink')">Ovulazione</span>
+          <span class="chip" onclick="selChip(this,'ch-ciclo','s-pink')">Fase luteale</span>
+          <span class="chip" onclick="selChip(this,'ch-ciclo','s-pink')">Non rilevante</span>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <label>Note</label>
+        <textarea id="a-notes" placeholder="Carichi, sensazioni, note libere..."></textarea>
+      </div>
+
+      <button class="btn-save" onclick="saveEntry()">Salva allenamento</button>
+    </div>
+  </div>
+
+  <!-- ============================= SCREEN: HISTORY ============================= -->
+  <div class="screen" id="sc-history">
+    <div class="scroll">
+      <div class="filter-row" id="filter-row"></div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- ============================= SCREEN: STATS ============================= -->
+  <div class="screen" id="sc-stats">
+    <div class="scroll">
+      <div class="stat-grid" id="stat-cards"></div>
+      <div id="stat-top"></div>
+      <div class="ai-card" id="ai-card" style="display:none">
+        <h3>Riepilogo</h3>
+        <p id="ai-body"></p>
+        <button class="ai-btn" id="ai-btn">Richiedi analisi coach AI →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tabbar">
+    <button class="tb active" id="tb-log" onclick="switchTab('log')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="16" height="16" rx="3"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="13" y2="14"/>
+        <circle cx="18" cy="18" r="5" fill="#2ecc8a" stroke="none"/>
+        <line x1="18" y1="15.5" x2="18" y2="20.5" stroke="black" stroke-width="1.6"/>
+        <line x1="15.5" y1="18" x2="20.5" y2="18" stroke="black" stroke-width="1.6"/>
+      </svg>
+      <span>Registra</span>
+    </button>
+    <button class="tb" id="tb-history" onclick="switchTab('history')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8"/>
+        <polyline points="12,7 12,12 15,14"/>
+      </svg>
+      <span>Storico</span>
+    </button>
+    <button class="tb" id="tb-stats" onclick="switchTab('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="14" width="4" height="6" rx="1"/>
+        <rect x="10" y="10" width="4" height="10" rx="1"/>
+        <rect x="16" y="5" width="4" height="15" rx="1"/>
+      </svg>
+      <span>Stats</span>
+    </button>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+let entries = [];
+try { entries = JSON.parse(localStorage.getItem('hyrox_chiara') || '[]'); } catch(e) {}
+
+const TYPES = [
+  { label: 'Simulazione HYROX', cls: 's-green', group: 'hyrox' },
+  { label: 'Simulazione parziale', cls: 's-green', group: 'hyrox' },
+  { label: 'AMRAP', cls: 's-purple', group: 'wod' },
+  { label: 'EMOM', cls: 's-purple', group: 'wod' },
+  { label: 'For Time', cls: 's-amber', group: 'wod' },
+  { label: 'Round for Time', cls: 's-amber', group: 'wod' },
+  { label: 'Tabata', cls: 's-purple', group: 'wod' },
+  { label: 'HIIT / MetCon', cls: 's-purple', group: 'wod' },
+  { label: 'Lungo', cls: 's-green', group: 'run' },
+  { label: 'Fartlek', cls: 's-green', group: 'run' },
+  { label: 'Ripetute', cls: 's-green', group: 'run' },
+  { label: 'Cardio LISS', cls: 's-green', group: 'run' },
+  { label: 'Forza gambe', cls: 's-purple', group: 'forza' },
+  { label: 'Forza upper body', cls: 's-purple', group: 'forza' },
+  { label: 'Core', cls: 's-green', group: 'forza' },
+  { label: 'Recovery / Mobilità', cls: 's-green', group: 'recovery' },
+];
+
+const HYROX = ['Simulazione HYROX', 'Simulazione parziale'];
+const WOD_EX = ['AMRAP', 'EMOM', 'For Time', 'Round for Time', 'Tabata', 'HIIT / MetCon'];
+const RUN = ['Lungo', 'Fartlek', 'Ripetute', 'Cardio LISS'];
+const ST_NAMES = ['SkiErg', 'Sled Push', 'Sled Pull', 'Burpee BJ', 'Row', 'Farmer Carry', 'Sandbag', 'Wall Balls'];
+
+const EXERCISES = ['Run','Wall Balls','SkiErg','Row','Sled Push','Sled Pull','Farmer Carry','Sandbag Lunges','Snatch','Clean','Clean & Jerk','Thruster','Deadlift','Back Squat','Front Squat','Overhead Squat','Push Press','Bench Press','Romanian Deadlift','KB Swing','KB Snatch','KB Goblet Squat','KB Press','Pull-Up','Chest-to-Bar','Toes-to-Bar','Dip','Push-Up','Burpee','Box Jump','Double Under','Handstand Push-Up','Lunge','Bike Cal','Row Cal','Echo Bike Cal','Plank','Sit-Up','Russian Twist','GHD Sit-Up'];
+const NO_W = new Set(['Pull-Up','Chest-to-Bar','Toes-to-Bar','Dip','Push-Up','Burpee','Double Under','Handstand Push-Up','Sit-Up','Plank','GHD Sit-Up']);
+const UNITS = { 'Run':['m','km'], 'Wall Balls':['kg','lb'], 'SkiErg':['cal','m'], 'Row':['cal','m'], 'Sled Push':['kg','lb'], 'Sled Pull':['kg','lb'], 'Farmer Carry':['kg','lb'], 'Sandbag Lunges':['kg','lb'], 'Snatch':['kg','lb'], 'Clean':['kg','lb'], 'Clean & Jerk':['kg','lb'], 'Thruster':['kg','lb'], 'Deadlift':['kg','lb'], 'Back Squat':['kg','lb'], 'Front Squat':['kg','lb'], 'Overhead Squat':['kg','lb'], 'Push Press':['kg','lb'], 'Bench Press':['kg','lb'], 'Romanian Deadlift':['kg','lb'], 'KB Swing':['kg','lb'], 'KB Snatch':['kg','lb'], 'KB Goblet Squat':['kg','lb'], 'KB Press':['kg','lb'], 'Box Jump':['cm','in'], 'Lunge':['kg','lb'], 'Bike Cal':['cal'], 'Row Cal':['cal'], 'Echo Bike Cal':['cal'], 'Plank':['sec'], 'Russian Twist':['kg','lb'] };
+const REP_OPTS = ['5','6','7','8','9','10','12','15','20','25','30','40','50','100','200','400','500','800','1000','1500','custom'];
+
+let selType = '';
+let exCount = 0;
+let curFilter = 'all';
+
+function buildTypeGrid() {
+  const g = document.getElementById('type-grid');
+  g.innerHTML = '';
+  TYPES.forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'tp'; b.textContent = t.label;
+    b.onclick = () => selectType(t.label, t.cls, b);
+    g.appendChild(b);
+  });
+}
+
+function selectType(label, cls, el) {
+  selType = label;
+  document.querySelectorAll('.tp').forEach(b => b.className = 'tp');
+  el.className = 'tp ' + cls;
+  buildParamBlock();
+  document.getElementById('a-ex-block').style.display = WOD_EX.includes(label) ? 'block' : 'none';
+  document.getElementById('a-stations').style.display = HYROX.includes(label) ? 'block' : 'none';
+  const gr = document.getElementById('a-generic-result');
+  const pw = document.getElementById('a-pace-wrap');
+  if (RUN.includes(label) && label !== 'Cardio LISS') {
+    gr.style.display = 'none';
+  } else {
+    gr.style.display = 'block';
+    pw.style.display = label === 'Cardio LISS' ? 'block' : 'none';
+  }
+}
+
+function buildParamBlock() {
+  const pb = document.getElementById('a-param-block');
+  let html = '';
+  if (selType === 'AMRAP') {
+    html = `<div class="param-block"><div class="param-title">AMRAP — Parametri</div>
+      <div class="g2">
+        <div><label>Time cap (minuti)</label><input type="number" id="p-tc" placeholder="20" min="1"></div>
+        <div><label>Risultato</label><input type="text" id="p-res" placeholder="8 rounds + 12 reps"></div>
+      </div></div>`;
+  } else if (selType === 'EMOM') {
+    html = `<div class="param-block"><div class="param-title">EMOM — Parametri</div>
+      <div class="g3">
+        <div><label>Durata (min)</label><input type="number" id="p-min" placeholder="20" min="1"></div>
+        <div><label>Rounds</label><input type="number" id="p-rds" placeholder="20" min="1"></div>
+        <div><label>Lavoro/min (sec)</label><input type="number" id="p-work" placeholder="40" min="1" max="59"></div>
+      </div></div>`;
+  } else if (selType === 'For Time') {
+    html = `<div class="param-block"><div class="param-title">For Time — Parametri</div>
+      <div class="g2">
+        <div><label>Time cap (minuti)</label><input type="number" id="p-tc" placeholder="15" min="1"></div>
+        <div><label>Tempo realizzato (mm:ss)</label><input type="text" id="p-res" placeholder="12:34"></div>
+      </div></div>`;
+  } else if (selType === 'Round for Time') {
+    html = `<div class="param-block"><div class="param-title">Round for Time — Parametri</div>
+      <div class="g3">
+        <div><label>Time cap (min)</label><input type="number" id="p-tc" placeholder="20" min="1"></div>
+        <div><label>Rounds</label><input type="number" id="p-rds" placeholder="5" min="1"></div>
+        <div><label>Tempo (mm:ss)</label><input type="text" id="p-res" placeholder="18:22"></div>
+      </div></div>`;
+  } else if (selType === 'Lungo') {
+    html = `<div class="param-block"><div class="param-title">Lungo — Dettaglio corsa</div>
+      <div class="g2" style="margin-bottom:10px">
+        <div><label>Distanza (km)</label><input type="number" id="p-dist" step="0.1" placeholder="18"></div>
+        <div><label>Tempo totale (hh:mm)</label><input type="text" id="p-time" placeholder="1:45"></div>
+        <div><label>Ritmo medio (min/km)</label><input type="text" id="p-pace" placeholder="5:50"></div>
+        <div><label>FC media (bpm)</label><input type="number" id="p-hr" placeholder="148"></div>
+      </div>
+      <label>Note corsa</label><textarea id="p-note" placeholder="percorso, zone HR, sensazioni..."></textarea>
+      </div>`;
+  } else if (selType === 'Fartlek') {
+    html = `<div class="param-block"><div class="param-title">Fartlek — Dettaglio corsa</div>
+      <div class="g3" style="margin-bottom:10px">
+        <div><label>Distanza (km)</label><input type="number" id="p-dist" step="0.1" placeholder="10"></div>
+        <div><label>Tempo (mm:ss)</label><input type="text" id="p-time" placeholder="52:00"></div>
+        <div><label>Ritmo medio</label><input type="text" id="p-pace" placeholder="5:12"></div>
+      </div>
+      <label>Note variazioni di ritmo</label>
+      <textarea id="p-note" placeholder="warm-up 2km, 4×2min Z4 @ 4:20, recupero 2min..."></textarea>
+      </div>`;
+  } else if (selType === 'Ripetute') {
+    html = `<div class="param-block"><div class="param-title">Ripetute — Dettaglio seduta</div>
+      <div class="g3" style="margin-bottom:10px">
+        <div><label>Riscaldamento (km)</label><input type="number" id="p-wu" step="0.1" placeholder="2"></div>
+        <div><label>Defaticamento (km)</label><input type="number" id="p-cd" step="0.1" placeholder="2"></div>
+        <div><label>Recupero (mm:ss)</label><input type="text" id="p-rec" placeholder="2:00"></div>
+      </div>
+      <label>Ripetute — es. 6×1000m @ 4:05/km</label>
+      <textarea id="p-note" placeholder="6×1000m @ 4:05/km, ultimi 2 più duri, recupero 90s..."></textarea>
+      </div>`;
+  } else if (selType === 'Cardio LISS') {
+    html = `<div class="param-block"><div class="param-title">Cardio LISS</div>
+      <div class="g3">
+        <div><label>Distanza (km)</label><input type="number" id="p-dist" step="0.1" placeholder="8"></div>
+        <div><label>Tempo (mm:ss)</label><input type="text" id="p-time" placeholder="45:00"></div>
+        <div><label>Ritmo (min/km)</label><input type="text" id="p-pace" placeholder="5:30"></div>
+      </div></div>`;
+  }
+  pb.innerHTML = html;
+}
+
+function buildExSelect() {
+  let h = '<option value="">— esercizio —</option>';
+  EXERCISES.forEach(e => h += `<option value="${e}">${e}</option>`);
+  return h;
+}
+
+function buildRepSelect() {
+  let h = '<option value="">reps</option>';
+  REP_OPTS.forEach(r => h += `<option value="${r}">${r}</option>`);
+  return h;
+}
+
+function addEx() {
+  const list = document.getElementById('a-ex-list');
+  const id = 'ae-' + (++exCount);
+  const row = document.createElement('div');
+  row.id = id; row.className = 'ex-row';
+  row.innerHTML = `
+    <div>
+      <label>Reps</label>
+      <select id="${id}-r" onchange="onRep('${id}')">${buildRepSelect()}</select>
+      <input type="number" id="${id}-rc" placeholder="n." style="display:none;margin-top:4px;font-size:12px;padding:8px 8px">
+    </div>
+    <div>
+      <label>Esercizio</label>
+      <select id="${id}-e" onchange="onEx('${id}')">${buildExSelect()}</select>
+    </div>
+    <div>
+      <label>Peso</label>
+      <input type="number" id="${id}-w" placeholder="es.15" min="0" step="0.5">
+    </div>
+    <div>
+      <label>Unità</label>
+      <select id="${id}-u"><option value="">—</option></select>
+    </div>
+    <div style="padding-top:17px">
+      <button class="btn-del" onclick="document.getElementById('${id}').remove()">×</button>
+    </div>`;
+  list.appendChild(row);
+}
+
+function onRep(id) {
+  const s = document.getElementById(id + '-r');
+  const c = document.getElementById(id + '-rc');
+  if (c) c.style.display = s.value === 'custom' ? 'block' : 'none';
+}
+
+function onEx(id) {
+  const ex = document.getElementById(id + '-e').value;
+  const us = document.getElementById(id + '-u');
+  const wi = document.getElementById(id + '-w');
+  const units = UNITS[ex] || ['kg', 'lb'];
+  us.innerHTML = '<option value="">—</option>';
+  units.filter(u => u).forEach(u => us.innerHTML += `<option value="${u}">${u}</option>`);
+  const nw = NO_W.has(ex);
+  wi.style.opacity = nw ? '0.3' : '1'; wi.disabled = nw;
+  if (nw) wi.value = '';
+  if (us.options.length > 1) us.selectedIndex = 1;
+}
+
+function selChip(el, group, cls) {
+  document.querySelectorAll('#' + group + ' .chip').forEach(c => c.classList.remove('s-green', 's-purple', 's-pink'));
+  el.classList.add(cls);
+}
+
+function togChip(el, group) {
+  if (el.textContent === 'Nessuno') {
+    document.querySelectorAll('#' + group + ' .chip').forEach(c => c.classList.remove('s-green', 's-purple', 's-pink'));
+    el.classList.add('s-green');
+  } else {
+    document.getElementById(group).children[0].classList.remove('s-green', 's-purple', 's-pink');
+    el.classList.toggle('s-green');
+  }
+}
+
+function getChip(group) {
+  const el = document.querySelector('#' + group + ' .chip.s-green, #' + group + ' .chip.s-purple, #' + group + ' .chip.s-pink');
+  return el ? el.textContent.trim() : '';
+}
+
+function getChips(group) {
+  const res = [];
+  document.querySelectorAll('#' + group + ' .chip.s-green, #' + group + ' .chip.s-purple, #' + group + ' .chip.s-pink').forEach(c => res.push(c.textContent.trim()));
+  return res;
+}
+
+function gv(id) { const e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+function getExRows() {
+  const res = [];
+  document.querySelectorAll('[id^="ae-"]:not([id*="-"])').forEach(row => {
+    const id = row.id;
+    const rs = document.getElementById(id + '-r');
+    const rc = document.getElementById(id + '-rc');
+    const ex = document.getElementById(id + '-e');
+    const wi = document.getElementById(id + '-w');
+    const us = document.getElementById(id + '-u');
+    if (!ex || !ex.value) return;
+    let rep = rs ? rs.value : '';
+    if (rep === 'custom' && rc) rep = rc.value;
+    res.push({ rep, ex: ex.value, weight: wi && !wi.disabled ? wi.value : '', unit: us ? us.value : '' });
+  });
+  return res;
+}
+
+function getWodParams() {
+  const p = {};
+  const tc = gv('p-tc'); const res = gv('p-res');
+  const min = gv('p-min'); const rds = gv('p-rds'); const work = gv('p-work');
+  if (tc) p['Time cap'] = tc + ' min';
+  if (res) p['Risultato'] = res;
+  if (min) p['Durata'] = min + ' min';
+  if (rds) p['Rounds'] = rds;
+  if (work) p['Lavoro/min'] = work + 's';
+  return p;
+}
+
+function getRunData() {
+  const r = {};
+  const dist = gv('p-dist'); const time = gv('p-time'); const pace = gv('p-pace');
+  const hr = gv('p-hr'); const note = gv('p-note');
+  const wu = gv('p-wu'); const cd = gv('p-cd'); const rec = gv('p-rec');
+  if (dist) r.dist = dist + 'km';
+  if (time) r.time = time;
+  if (pace) r.pace = pace + '/km';
+  if (hr) r.hr = hr + 'bpm';
+  if (note) r.note = note;
+  if (wu) r.warmup = wu + 'km';
+  if (cd) r.cooldown = cd + 'km';
+  if (rec) r.recupero = rec;
+  return r;
+}
+
+function saveEntry() {
+  const date = gv('a-date');
+  if (!date) { showToast('Inserisci la data'); return; }
+  if (!selType) { showToast('Seleziona il tipo di allenamento'); return; }
+  const stations = {};
+  if (HYROX.includes(selType)) {
+    ST_NAMES.forEach((n, i) => { const v = gv('st-' + i); if (v) stations[n] = v; });
+  }
+  const entry = {
+    id: Date.now(), date, type: selType,
+    total: gv('a-total'), pace: gv('a-pace'),
+    rpe: gv('a-rpe'), hr: gv('a-hr'), ankle: gv('a-ankle'),
+    notes: gv('a-notes'),
+    stations,
+    exercises: getExRows(),
+    wodParams: WOD_EX.includes(selType) ? getWodParams() : {},
+    runData: RUN.includes(selType) ? getRunData() : {},
+    wellbeing: {
+      energia: getChip('ch-energia'),
+      umore: getChip('ch-umore'),
+      sonno: getChip('ch-sonno'),
+      dolori: getChips('ch-dolori'),
+      ciclo: getChip('ch-ciclo')
+    }
+  };
+  entries.unshift(entry);
+  try { localStorage.setItem('hyrox_chiara', JSON.stringify(entries)); } catch (e) {}
+  clearForm();
+  showToast('Allenamento salvato!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+function clearForm() {
+  document.getElementById('a-date').value = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('.tp').forEach(b => b.className = 'tp');
+  selType = '';
+  document.getElementById('a-param-block').innerHTML = '';
+  document.getElementById('a-ex-list').innerHTML = '';
+  document.getElementById('a-ex-block').style.display = 'none';
+  document.getElementById('a-stations').style.display = 'none';
+  document.getElementById('a-generic-result').style.display = 'block';
+  document.getElementById('a-pace-wrap').style.display = 'none';
+  ['a-total', 'a-pace', 'a-rpe', 'a-hr', 'a-notes'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  document.getElementById('a-ankle').selectedIndex = 0;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('s-green', 's-purple', 's-pink'));
+}
+
+function buildStGrid() {
+  const g = document.getElementById('a-st-grid');
+  g.innerHTML = '';
+  ST_NAMES.forEach((n, i) => {
+    const d = document.createElement('div');
+    d.innerHTML = `<label>${n}</label><input type="text" id="st-${i}" placeholder="mm:ss">`;
+    g.appendChild(d);
+  });
+}
+
+function switchTab(tab) {
+  ['log', 'history', 'stats'].forEach(t => {
+    document.getElementById('sc-' + t).classList.toggle('active', t === tab);
+    document.getElementById('tb-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'history') renderHistory();
+  if (tab === 'stats') renderStats();
+}
+
+const BADGE_STYLE = {
+  'Simulazione HYROX': 'h-badge-green', 'Simulazione parziale': 'h-badge-green',
+  'AMRAP': 'h-badge-purple', 'EMOM': 'h-badge-purple',
+  'For Time': 'h-badge-amber', 'Round for Time': 'h-badge-amber',
+  'Tabata': 'h-badge-purple', 'HIIT / MetCon': 'h-badge-purple',
+  'Lungo': 'h-badge-green', 'Fartlek': 'h-badge-green', 'Ripetute': 'h-badge-green', 'Cardio LISS': 'h-badge-green',
+  'Forza gambe': 'h-badge-purple', 'Forza upper body': 'h-badge-purple', 'Core': 'h-badge-green',
+  'Recovery / Mobilità': 'h-badge-green'
+};
+
+const FILTERS = ['Tutti', 'Simulazione', 'AMRAP', 'EMOM', 'For Time', 'Round for Time', 'Ripetute', 'Fartlek', 'Lungo', 'Forza', 'Core', 'Recovery'];
+
+function buildFilters() {
+  const fr = document.getElementById('filter-row');
+  fr.innerHTML = '';
+  FILTERS.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'fc' + (f === 'Tutti' ? ' active' : '');
+    b.textContent = f;
+    b.onclick = () => {
+      curFilter = f;
+      document.querySelectorAll('.fc').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderHistory();
+    };
+    fr.appendChild(b);
+  });
+}
+
+function fmtEx(ex) {
+  const p = [];
+  if (ex.rep) p.push(ex.rep);
+  if (ex.ex) p.push(ex.ex);
+  if (ex.weight) p.push(ex.weight);
+  if (ex.unit && ex.unit !== '—') p.push(ex.unit);
+  return p.join(' ');
+}
+
+function fmtDate(d) {
+  if (!d) return '';
+  const [y, m, dd] = d.split('-');
+  const mn = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+  return `${parseInt(dd)} ${mn[parseInt(m) - 1]} ${y}`;
+}
+
+function toSecs(t) {
+  if (!t) return 0;
+  const p = t.split(':');
+  return p.length === 2 ? parseInt(p[0]) * 60 + parseInt(p[1]) : 0;
+}
+
+function renderHistory() {
+  buildFilters();
+  const list = document.getElementById('history-list');
+  const f = curFilter === 'Tutti' ? '' : curFilter;
+  const data = f ? entries.filter(e => e.type.includes(f)) : entries;
+  if (!data.length) {
+    list.innerHTML = '<div class="empty"><strong>0</strong>Nessun allenamento ancora.<br>Inizia a registrare!</div>';
+    return;
+  }
+  list.innerHTML = data.map(e => {
+    const bs = BADGE_STYLE[e.type] || 'h-badge-green';
+    const wp = Object.entries(e.wodParams || {}).map(([k, v]) => `<span class="hp">${k}: ${v}</span>`).join('');
+    const ep = (e.exercises || []).map(ex => `<span class="hp-ex">${fmtEx(ex)}</span>`).join('');
+    const rd = e.runData || {};
+    const rp = [rd.dist, rd.time, rd.pace].filter(Boolean).map(v => `<span class="hp-run">${v}</span>`).join('');
+    const stP = Object.entries(e.stations || {}).map(([n, t]) => `<span class="hp">${n} ${t}</span>`).join('');
+    const wb = e.wellbeing || {};
+    const wbp = [
+      wb.energia ? `<span class="hp-run">${wb.energia}</span>` : '',
+      wb.umore ? `<span class="hp-umore">${wb.umore}</span>` : '',
+      wb.ciclo && wb.ciclo !== 'Non rilevante' && wb.ciclo !== '—' ? `<span class="hp-ciclo">${wb.ciclo}</span>` : '',
+    ].filter(Boolean).join('');
+    const ankleBadge = e.ankle && e.ankle !== 'Ok' && e.ankle !== '' ? `<span class="hp" style="color:#e05050;border-color:rgba(224,80,80,.3)">Caviglia: ${e.ankle}</span>` : '';
+    return `<div class="h-entry">
+      <div class="h-header">
+        <div class="h-left">
+          <span class="h-badge ${bs}">${e.type}</span>
+          <div class="h-date">${fmtDate(e.date)}</div>
+        </div>
+        <div class="h-right">
+          ${e.total ? `<div class="h-time">${e.total}</div>` : ''}
+          ${e.rpe ? `<div class="h-rpe">RPE ${e.rpe}/10</div>` : ''}
+          <button class="h-del" onclick="delEntry(${e.id})">elimina</button>
+        </div>
+      </div>
+      ${wp || ep || rp || stP || ankleBadge ? `<div class="h-pills" style="margin-bottom:6px">${wp}${ep}${rp}${stP}${ankleBadge}</div>` : ''}
+      ${wbp ? `<div class="h-pills">${wbp}</div>` : ''}
+      ${e.notes ? `<div class="h-notes">${e.notes}</div>` : ''}
+      ${rd.note ? `<div class="h-notes">${rd.note}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function delEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  try { localStorage.setItem('hyrox_chiara', JSON.stringify(entries)); } catch (er) {}
+  renderHistory();
+}
+
+function renderStats() {
+  const total = entries.length;
+  const sims = entries.filter(e => e.type.includes('Simulazione'));
+  const simT = sims.filter(e => e.total).map(e => toSecs(e.total)).filter(x => x > 0);
+  const best = simT.length ? Math.min(...simT) : 0;
+  const bestStr = best ? `${Math.floor(best / 60)}:${String(best % 60).padStart(2, '0')}` : '—';
+  const rpes = entries.filter(e => e.rpe).map(e => parseFloat(e.rpe));
+  const avgR = rpes.length ? (rpes.reduce((a, b) => a + b, 0) / rpes.length).toFixed(1) : '—';
+  const now = new Date();
+  const month = entries.filter(e => { const d = new Date(e.date); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); }).length;
+  const runKm = entries.filter(e => RUN.includes(e.type)).reduce((acc, e) => {
+    const d = parseFloat((e.runData || {}).dist || 0);
+    return acc + d;
+  }, 0);
+
+  document.getElementById('stat-cards').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-lbl">Allenamenti totali</div></div>
+    <div class="stat-card"><div class="stat-val">${month}</div><div class="stat-lbl">Questo mese</div></div>
+    <div class="stat-card"><div class="stat-val">${bestStr}</div><div class="stat-lbl">Miglior simulazione</div></div>
+    <div class="stat-card"><div class="stat-val">${avgR}</div><div class="stat-lbl">RPE medio</div></div>`;
+
+  const st = document.getElementById('stat-top');
+  if (simT.length > 1) {
+    const sorted = sims.filter(e => e.total && toSecs(e.total) > 0).sort((a, b) => toSecs(a.total) - toSecs(b.total));
+    st.innerHTML = `<div class="sec">Top simulazioni</div><div class="top-list">` +
+      sorted.slice(0, 5).map((e, i) => `
+        <div class="top-row">
+          <span class="top-rank ${i === 0 ? 'first' : ''}">#${i + 1}</span>
+          <span class="top-date">${fmtDate(e.date)}</span>
+          <span class="top-time">${e.total}</span>
+        </div>`).join('') + '</div>';
+  } else { st.innerHTML = ''; }
+
+  const ac = document.getElementById('ai-card');
+  const ab = document.getElementById('ai-body');
+  if (total) {
+    ac.style.display = 'block';
+    const anklePb = entries.filter(e => e.ankle && e.ankle !== 'Ok' && e.ankle !== '').length;
+    ab.innerHTML = `${month > 0 ? `<strong style="color:#f0f0f0">${month}</strong> allenamenti questo mese. ` : ''}${sims.length > 0 ? `Simulazioni completate: <strong style="color:#f0f0f0">${sims.length}</strong>. ` : ''}${runKm > 0 ? `Km di corsa registrati: <strong style="color:#f0f0f0">${runKm.toFixed(1)}</strong>. ` : ''}${anklePb > 0 ? `<span style="color:#f0a840">Attenzione: ${anklePb} sessione/i con fastidio alla caviglia.</span>` : '<span style="color:#2ecc8a">Caviglia: nessun segnale di allarme.</span>'}`;
+  } else { ac.style.display = 'none'; }
+}
+
+document.getElementById('ai-btn').addEventListener('click', () => {
+  const summary = entries.slice(0, 10).map(e =>
+    `${fmtDate(e.date)} — ${e.type}${e.total ? ' — ' + e.total : ''}${e.rpe ? ' — RPE ' + e.rpe : ''}${(e.wellbeing || {}).energia ? ' — energia: ' + e.wellbeing.energia : ''}`
+  ).join('\n');
+  const prompt = `Sono Chiara Accordini, atleta HYROX Pro Doubles. Obiettivo: sub 60 min in Pro Doubles.\n\nUltimi allenamenti:\n${summary}\n\nAnalizza la mia progressione e dammi 3 consigli concreti per migliorare.`;
+  if (typeof sendPrompt === 'function') sendPrompt(prompt);
+  else alert('Funzione AI disponibile nell\'interfaccia Claude.');
+});
+
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent = n.getHours() + ':' + (n.getMinutes() < 10 ? '0' : '') + n.getMinutes();
+}
+updateClock();
+setInterval(updateClock, 30000);
+document.getElementById('a-date').value = new Date().toISOString().split('T')[0];
+buildTypeGrid();
+buildStGrid();
+buildFilters();
+</script>
+</body>
+</html>
